@@ -1,0 +1,3 @@
+[submodule "PyRawS"]
+	path = PyRawS
+	url = https://github.com/ESA-PhiLab/PyRawS.git

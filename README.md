@@ -1,0 +1,91 @@
+# raw_YOLO
+
+Detecting hotspots (wildfires and volcanic eruptions) with YOLO **directly on Sentinel-2
+raw data**, without first processing them to L1C.
+
+The project builds on [PyRawS](https://github.com/ESA-PhiLab/PyRawS), ESA Φ-lab's toolbox
+for Sentinel-2 raw data, and uses its ideas to train a detector on the raw images.
+
+## How it works
+
+Labelling hotspots by hand on raw data is hard, but the matching L1C product allows a
+spectral method to find them. So the labels are made on L1C and moved to raw:
+
+1. Coarse-coregister the raw bands B8A, B11 and B12 (PyRawS).
+2. Crop the L1C tiles to the footprint of the raw granule.
+3. Detect hotspots on L1C with the S2Pix spectral method (in PyRawS).
+4. Match L1C and raw with SuperPoint + LightGlue and estimate a homography, following the
+   PyRawS example.
+5. Project the hotspot pixels onto the raw image and write YOLO boxes (one class).
+
+L1C is used only to make the labels. The model sees raw images only.
+
+## Setup
+
+Tested on an Apple Silicon Mac with Python 3.10.
+
+    git clone --recurse-submodules <URL of this repository> raw_YOLO
+    cd raw_YOLO
+    printf "PYRAWS_HOME_PATH = '%s'\nDATA_PATH = '%s'\n" "$PWD/PyRawS" "$PWD/PyRawS/data" \
+        > PyRawS/pyraws/sys_cfg.py
+
+    python3.10 -m venv .venv
+    .venv/bin/pip install -r requirements.txt
+
+PyRawS is a git submodule in `PyRawS/`, pinned to the version this project was tested with.
+If that folder is empty, run `git submodule update --init`.
+
+## 1. Download the data
+
+    .venv/bin/python fetch_data.py                      # all events, into data/THRAWS
+    .venv/bin/python fetch_data.py --events Greece_5    # one event, to try it out
+
+Raw bands come from [THRAWS](https://zenodo.org/records/8367083) (CC BY 4.0), the matching
+L1C products from Google's public Sentinel-2 bucket. `--out` chooses another folder, for
+example on an external disk; pass the same folder to the next steps with `--data`.
+
+## 2. Build the samples
+
+    .venv/bin/python build_dataset.py
+
+Writes `dataset/`: `images/`, `labels/`, `overlays/` to check the labels by eye, and
+`manifest.csv` with the outcome of every granule. Granules with an unreliable homography or
+too little L1C coverage are skipped. A rerun skips granules already in the manifest.
+
+## 3. Prepare the YOLO dataset
+
+    .venv/bin/python prepare_yolo.py
+
+Merges touching boxes, splits train/val/test by place (sites at least 100 km apart) and cuts
+640 px tiles into `dataset_yolo/`. To drop images with wrong labels, list their names in a
+file and pass `--exclude wrong.txt`.
+
+## 4. Train
+
+A separate environment keeps the newer PyTorch that training needs away from `.venv`.
+
+    python3.10 -m venv .venv-train
+    .venv-train/bin/pip install ultralytics==8.4.255
+    .venv-train/bin/python train.py                 # Apple GPU
+    .venv-train/bin/python train.py --device 0      # NVIDIA GPU (not tested)
+
+## Current results
+
+The dataset has 799 raw images, 198 of them with hotspots. A first baseline (YOLO11n
+pretrained on COCO, stopped after 79 of 100 epochs) reached **mAP50 0.30 on validation**.
+The test sites have not been evaluated yet.
+
+This is a starting point, not a finished detector. Labels are automatic and have not been
+reviewed, there are few positive images, and many hotspots are only a few pixels wide.
+
+## To do
+
+- [ ] Check the overlays and remove wrong labels (start with the `_NE` "non-event" events)
+- [ ] Try smaller tiles enlarged to 640 px, to help with small hotspots
+- [ ] Evaluate on the test sites
+
+## License
+
+The code in this repository is released under the [MIT License](LICENSE). PyRawS, THRAWS and
+Sentinel-2 data keep their own licenses. Training uses
+[Ultralytics YOLO](https://github.com/ultralytics/ultralytics), which is AGPL-3.0 licensed.
