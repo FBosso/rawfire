@@ -207,8 +207,9 @@ def main():
                 )
                 (args.out / name / "labels" / f"{stem}.txt").write_text("".join(lines))
 
+    # No "path:" line: Ultralytics then uses the folder of data.yaml, so the dataset
+    # still works after being copied to another machine.
     (args.out / "data.yaml").write_text(
-        f"path: {args.out.resolve()}\n"
         "train: train/images\nval: val/images\ntest: test/images\n"
         "names:\n  0: hotspot\n"
     )

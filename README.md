@@ -73,7 +73,7 @@ uv creates it on the first run.
 
     export UV_PROJECT_ENVIRONMENT=.venv-train
     uv run --only-group train train.py              # Apple GPU
-    uv run --only-group train train.py --device 0   # NVIDIA GPU (not tested)
+    uv run --only-group train train.py --device 0   # NVIDIA GPU
     unset UV_PROJECT_ENVIRONMENT
 
 ## Current results
