@@ -1,4 +1,10 @@
-# raw_YOLO
+---
+noteId: "ca943d10004611f2bc09415b16f6f3ed"
+tags: []
+
+---
+
+# rawfire
 
 Detecting hotspots (wildfires and volcanic eruptions) with YOLO **directly on Sentinel-2
 raw data**, without first processing them to L1C.
@@ -22,23 +28,23 @@ L1C is used only to make the labels. The model sees raw images only.
 
 ## Setup
 
-Tested on an Apple Silicon Mac with Python 3.10.
+Tested on an Apple Silicon Mac. You need [uv](https://docs.astral.sh/uv/), which also gets
+Python 3.10 if you don't have it.
 
-    git clone --recurse-submodules <URL of this repository> raw_YOLO
-    cd raw_YOLO
+    git clone --recurse-submodules https://github.com/FBosso/rawfire.git
+    cd rawfire
     printf "PYRAWS_HOME_PATH = '%s'\nDATA_PATH = '%s'\n" "$PWD/PyRawS" "$PWD/PyRawS/data" \
         > PyRawS/pyraws/sys_cfg.py
 
-    python3.10 -m venv .venv
-    .venv/bin/pip install -r requirements.txt
+    uv sync
 
 PyRawS is a git submodule in `PyRawS/`, pinned to the version this project was tested with.
 If that folder is empty, run `git submodule update --init`.
 
 ## 1. Download the data
 
-    .venv/bin/python fetch_data.py                      # all events, into data/THRAWS
-    .venv/bin/python fetch_data.py --events Greece_5    # one event, to try it out
+    uv run fetch_data.py                      # all events, into data/THRAWS
+    uv run fetch_data.py --events Greece_5    # one event, to try it out
 
 Raw bands come from [THRAWS](https://zenodo.org/records/8367083) (CC BY 4.0), the matching
 L1C products from Google's public Sentinel-2 bucket. `--out` chooses another folder, for
@@ -46,7 +52,7 @@ example on an external disk; pass the same folder to the next steps with `--data
 
 ## 2. Build the samples
 
-    .venv/bin/python build_dataset.py
+    uv run build_dataset.py
 
 Writes `dataset/`: `images/`, `labels/`, `overlays/` to check the labels by eye, and
 `manifest.csv` with the outcome of every granule. Granules with an unreliable homography or
@@ -54,7 +60,7 @@ too little L1C coverage are skipped. A rerun skips granules already in the manif
 
 ## 3. Prepare the YOLO dataset
 
-    .venv/bin/python prepare_yolo.py
+    uv run prepare_yolo.py
 
 Merges touching boxes, splits train/val/test by place (sites at least 100 km apart) and cuts
 640 px tiles into `dataset_yolo/`. To drop images with wrong labels, list their names in a
@@ -62,12 +68,13 @@ file and pass `--exclude wrong.txt`.
 
 ## 4. Train
 
-A separate environment keeps the newer PyTorch that training needs away from `.venv`.
+Training needs a newer PyTorch than labelling, so it gets its own environment, `.venv-train`.
+uv creates it on the first run.
 
-    python3.10 -m venv .venv-train
-    .venv-train/bin/pip install ultralytics==8.4.255
-    .venv-train/bin/python train.py                 # Apple GPU
-    .venv-train/bin/python train.py --device 0      # NVIDIA GPU (not tested)
+    export UV_PROJECT_ENVIRONMENT=.venv-train
+    uv run --only-group train train.py              # Apple GPU
+    uv run --only-group train train.py --device 0   # NVIDIA GPU (not tested)
+    unset UV_PROJECT_ENVIRONMENT
 
 ## Current results
 

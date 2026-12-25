@@ -11,8 +11,8 @@ For each granule:
 Every raw granule of an event is processed; no database entry is needed.
 
 Usage:
-    .venv/bin/python build_dataset.py --data data/THRAWS
-    .venv/bin/python build_dataset.py --events Greece_5 --granules 2 3 5
+    uv run build_dataset.py --data data/THRAWS
+    uv run build_dataset.py --events Greece_5 --granules 2 3 5
 """
 
 import argparse

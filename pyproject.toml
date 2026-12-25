@@ -1,0 +1,45 @@
+[project]
+name = "raw-yolo"
+version = "0.1.0"
+description = "Wildfire and eruption hotspot detection with YOLO, directly on Sentinel-2 raw data"
+readme = "README.md"
+license = "MIT"
+requires-python = "==3.10.*"
+
+# Two environments, because labelling and training need different PyTorch versions.
+[dependency-groups]
+# fetch_data.py, build_dataset.py, prepare_yolo.py. These are the versions used to build
+# the dataset: other versions shift some labels slightly.
+label = [
+    "numpy==1.26.4",
+    "torch==2.1.0",
+    "torchvision==0.16.0",
+    "lightglue",
+    "kornia==0.8.2",
+    "pillow==10.0.1",
+    # needed by the PyRawS sources
+    "geopandas==1.0.1",
+    "geopy==2.4.1",
+    "glymur==0.13.6",
+    "matplotlib==3.8.4",
+    "opencv-python==4.10.0.84",
+    "pandas==1.5.3",
+    "pyproj==3.7.0",
+    "rasterio==1.4.2",
+    "scikit-image==0.24.0",
+    "scipy==1.11.4",
+    "shapely==2.0.6",
+    "termcolor==2.5.0",
+    "tifffile==2024.9.20",
+    "tqdm==4.66.4",
+]
+# train.py
+train = ["ultralytics==8.4.255"]
+
+[tool.uv]
+package = false
+default-groups = ["label"]
+conflicts = [[{ group = "label" }, { group = "train" }]]
+
+[tool.uv.sources]
+lightglue = { git = "https://github.com/cvg/LightGlue.git" }

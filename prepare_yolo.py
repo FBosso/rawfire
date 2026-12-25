@@ -6,8 +6,8 @@
   3. cut every image into overlapping tiles
 
 Usage:
-    .venv/bin/python prepare_yolo.py --data data/THRAWS
-    .venv/bin/python prepare_yolo.py --data ... --exclude wrong.txt
+    uv run prepare_yolo.py --data data/THRAWS
+    uv run prepare_yolo.py --data ... --exclude wrong.txt
 
 `--exclude` is a text file with one image name per line (e.g. Fuego_NE_00_2) for
 images whose labels you judged wrong: they are left out of every split.

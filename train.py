@@ -2,8 +2,8 @@
 """Train a YOLO hotspot detector on the tiles made by prepare_yolo.py.
 
 Usage:
-    .venv-train/bin/python train.py
-    .venv-train/bin/python train.py --model yolo11s.pt --epochs 150 --name small
+    UV_PROJECT_ENVIRONMENT=.venv-train uv run --only-group train train.py
+    UV_PROJECT_ENVIRONMENT=.venv-train uv run --only-group train train.py --model yolo11s.pt --epochs 150 --name small
 """
 
 import argparse

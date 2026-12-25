@@ -6,9 +6,9 @@ metadata are pulled out of the zips, with HTTP range requests. L1C products are
 taken from Google's public Sentinel-2 bucket. No account is needed for either.
 
 Usage:
-    python fetch_data.py                                  # everything
-    python fetch_data.py --events Greece_5 Etna_00        # some events
-    python fetch_data.py --out /Volumes/Disk/THRAWS
+    uv run fetch_data.py                                  # everything
+    uv run fetch_data.py --events Greece_5 Etna_00        # some events
+    uv run fetch_data.py --out /Volumes/Disk/THRAWS
 
 Files already downloaded are skipped, so an interrupted run can be restarted.
 """
