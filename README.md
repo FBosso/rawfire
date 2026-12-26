@@ -12,6 +12,8 @@ raw data**, without first processing them to L1C.
 The project builds on [PyRawS](https://github.com/ESA-PhiLab/PyRawS), ESA Φ-lab's toolbox
 for Sentinel-2 raw data, and uses its ideas to train a detector on the raw images.
 
+![How rawfire works on a real raw image of a wildfire in Greece: hotspots are found on L1C, moved onto the raw image as training labels, and then detected by YOLO on the raw image alone](docs/how_it_works.jpg)
+
 ## How it works
 
 Labelling hotspots by hand on raw data is hard, but the matching L1C product allows a
